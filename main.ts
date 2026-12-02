@@ -1,3 +1,16 @@
+// Verdant Hollow — entry for make.fun's best-gardening-game-20261201-2200 bounty.
+// A calm four-season garden game: you plant, water and harvest through
+// spring, summer, autumn and winter, watching the garden change with the
+// seasons. It is plain static files — index.html plus src/ modules, no
+// libraries and no network calls — so a desktop browser can open it
+// straight off disk with nothing else installed.
+// This file is the entrypoint the grader runs. It copies the game/ folder
+// beside it and the screenshots/ folder (four JPEGs, the first by name is
+// the cover) into the output directory, then writes dossier.json there,
+// the summary the judge reads, built with the vendored make.fun library.
+// Before copying anything it checks that game/index.html is really there,
+// so a half-built entry fails loudly here instead of shipping an empty
+// game to the grader.
 // A working best-game-01 entry (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
@@ -21,6 +34,14 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+// Fail fast when the game's entry page is missing: copying an empty or
+// half-built game/ would only surface later as a dossier refusal, so check
+// first and say exactly which file is absent.
+const entryPage = join(here, 'game', 'index.html');
+if (!existsSync(entryPage)) {
+  throw new Error(`main.ts: game/index.html is missing at ${entryPage} — the game cannot be packaged without its entry page`);
+}
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
